@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENOX ASSA ABLOY - Client Estimator Tool</title>
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23003366'/><circle cx='50' cy='50' r='40' fill='none' stroke='%23e94560' stroke-width='2'/><path d='M35 35 H65 V45 H35 V55 H60 V65 H35 V35 Z' fill='%23ffffff'/><path d='M42 45 H58 V55 H42 Z' fill='%231a1a2e'/><path d='M65 35 L50 20 L35 35 Z' fill='%23e94560'/></svg>">
+    
+    <style>
+        :root {
+            --primary: #003366;
+            --secondary: #e94560;
+            --dark: #1a1a2e;
+            --light: #f4f6f9;
+            --border: #dcdde1;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light);
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .app-container {
+            max-width: 1250px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .logo-title-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .app-logo {
+            width: 50px;
+            height: 50px;
+        }
+        .header h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: 0.5px;
+        }
+        .header h1 span {
+            color: var(--secondary);
+            font-weight: 300;
+        }
+        .database-section {
+            background: #e8f0fe;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 1px dashed var(--primary);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .database-section input[type="file"] {
+            font-size: 14px;
+        }
+        .status-badge {
+            background: var(--primary);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .meta-inputs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .meta-inputs input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .search-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+        .search-box-wrapper {
+            position: relative;
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .search-input-container {
+            position: relative;
+            flex: 2;
+        }
+        .search-box-wrapper input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        .search-box-wrapper input[type="number"] {
+            width: 80px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 15px;
+            text-align: center;
+        }
+        .discount-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #fff;
+            padding: 6px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+        .discount-container input {
+            width: 60px;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--secondary);
+            text-align: center;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            transition: background 0.2s;
+        }
+        .btn-print {
+            background: #2ecc71;
+            color: white;
+        }
+        .btn-print:hover {
+            background: #27ae60;
+        }
+        .dropdown-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--border);
+            border-top: none;
+            border-radius: 0 0 6px 6px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: none;
+        }
+        .dropdown-list li {
+            padding: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f2f6;
+            font-size: 14px;
+        }
+        .dropdown-list li:hover, .dropdown-list li.keyboard-active {
+            background: #f1f2f6;
+            color: var(--primary);
+        }
+        .dropdown-list li .code-highlight {
+            font-weight: bold;
+            color: var(--secondary);
+            margin-right: 10px;
+        }
+        .estimate-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        .estimate-table th, .estimate-table td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        .estimate-table th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        .estimate-table td input {
+            width: 60px;
+            padding: 5px;
+            text-align: center;
+        }
+        .print-only-text {
+            display: none;
+        }
+        .totals-summary-box {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            margin-bottom: 25px;
+            padding-right: 15px;
+        }
+        .summary-line {
+            font-size: 16px;
+            color: #555;
+        }
+        .summary-line.grand-total {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            border-top: 2px solid var(--primary);
+            padding-top: 5px;
+        }
+        .btn-delete {
+            background: #ff7675;
+            color: white;
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: 4px;
+        }
+        
+        /* Print Styles */
+        @media print {
+            @page { size: A4; margin: 10mm 12mm 10mm 12mm; }
+            body { background: white; padding: 0; margin: 0; color: #000; font-size: 11px; }
+            .app-container { box-shadow: none; padding: 0; max-width: 100%; }
+            .header { border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 15px; }
+            .header h1 { font-size: 20px; }
+            .app-logo { width: 35px; height: 35px; }
+            .database-section, .search-section, .meta-inputs, .btn-print, .btn-delete, .screen-only-col { display: none !important; }
+            .print-only-text { display: inline-block !important; }
+            .print-header-fields { display: block !important; margin-bottom: 15px; font-size: 11px; }
+            .print-header-fields p { margin: 3px 0; }
+            .estimate-table th, .estimate-table td { padding: 6px 6px !important; font-size: 10px !important; border-bottom: 1px solid #666 !important; }
+            .estimate-table th { background-color: #f2f2f2 !important; color: #000 !important; border-top: 1px solid #000 !important; border-bottom: 2px solid #000 !important; }
+            .estimate-table td input { display: none !important; }
+            .totals-summary-box { margin-top: 10px; gap: 5px; }
+            .summary-line.grand-total { font-size: 16px; border-top: 1.5px solid #000; padding-top: 4px; color: #000; }
+        }
+        .print-header-fields { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <div class="logo-title-container">
+            <svg class="app-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="46" fill="#003366"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#e94560" stroke-width="2"/>
+                <path d="M35 35 H65 V45 H35 V55 H60 V65 H35 V35 Z" fill="#ffffff"/>
+                <path d="M42 45 H58 V55 H42 Z" fill="#1a1a2e"/>
+                <path d="M65 35 L50 20 L35 35 Z" fill="#e94560"/>
+            </svg>
+            <h1>ENOX <span>ASSA ABLOY Estimator</span></h1>
+        </div>
+        <button class="btn btn-print" onclick="window.print()">Print / Save PDF</button>
+    </div>
+
+    <div class="database-section">
+        <div>
+            <strong style="color: var(--primary);">Data Manager:</strong> Upload your CSV Price List to update the catalog.
+            <br><small style="color: #666;">Format: Column A (Code), Column B (Desc), Column C (Price)</small>
+        </div>
+        <div>
+            <input type="file" id="csvFileInput" accept=".csv">
+            <span class="status-badge" id="catalogStatus">0 Products Loaded</span>
+        </div>
+    </div>
+
+    <div class="meta-inputs">
+        <input type="text" id="clientName" placeholder="Client / Company Name">
+        <input type="text" id="estimateNo" placeholder="Estimate Reference Number">
+        <input type="text" id="agentName" placeholder="Prepared By">
+    </div>
+
+    <div class="print-header-fields" id="printHeader">
+        <p><strong>Client Name:</strong> <span id="pClient">-</span></p>
+        <p><strong>Estimate No:</strong> <span id="pEst">-</span></p>
+        <p><strong>Prepared By:</strong> <span id="pAgent">-</span></p>
+        <p><strong>Date:</strong> <span id="pDate"></span></p>
+    </div>
+
+    <div class="search-section">
+        <div class="search-box-wrapper">
+            <div class="search-input-container">
+                <label style="display:block; margin-bottom: 6px; font-weight: bold; color: var(--primary);">Search Product Catalog:</label>
+                <input type="text" id="searchBox" placeholder="Type product code or keyword description..." autocomplete="off">
+                <ul class="dropdown-list" id="dropdownContainer"></ul>
+            </div>
+            <div>
+                <label style="display:block; margin-bottom: 6px; font-weight: bold; color: var(--primary);">Qty:</label>
+                <input type="number" id="qtyInput" value="1" min="1">
+            </div>
+            <div>
+                <label style="display:block; margin-bottom: 6px; font-weight: bold; color: var(--secondary);">Discount (%):</label>
+                <div class="discount-container">
+                    <input type="number" id="globalDiscount" value="50" min="0" max="100" oninput="renderEstimateViewTable()">
+                    <span style="font-weight: bold; color: var(--secondary);">%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <table class="estimate-table">
+        <thead>
+            <tr>
+                <th style="width: 40px;">Sl No</th>
+                <th style="width: 100px;">Product Code</th>
+                <th>Product Description</th>
+                <th style="width: 50px; text-align: center;">Qty</th>
+                <th style="width: 90px; text-align: right;" class="screen-only-col">Catalog Total (₹)</th>
+                <th style="width: 90px; text-align: right;">Base Rate (Excl GST) (₹)</th>
+                <th style="width: 70px; text-align: center;" class="screen-only-col">Disc %</th>
+                <th style="width: 90px; text-align: right;">Discounted Base (₹)</th>
+                <th style="width: 80px; text-align: right;">GST (18%) (₹)</th>
+                <th style="width: 100px; text-align: right;">Final Amount (₹)</th>
+                <th style="width: 70px; text-align: center;" class="screen-only-col">Action</th>
+            </tr>
+        </thead>
+        <tbody id="estimateBody"></tbody>
+    </table>
+
+    <div class="totals-summary-box">
+        <div class="summary-line">Total Taxable Value: ₹<span id="taxableTotalDisplay">0.00</span></div>
+        <div class="summary-line">Total GST (18%): ₹<span id="gstTotalDisplay">0.00</span></div>
+        <div class="summary-line grand-total">Grand Total (Incl. GST): ₹<span id="grandTotalDisplay">0.00</span></div>
+    </div>
+</div>
+
+<script>
+    // Empty array ready to receive 2000+ items from your CSV upload
+    let productCatalog = [];
+    let estimateList = [];
+    let selectedItem = null;
+    let currentFocusIndex = -1;
+    let filteredMatches = [];
+
+    const searchBox = document.getElementById('searchBox');
+    const dropdownContainer = document.getElementById('dropdownContainer');
+    const qtyInput = document.getElementById('qtyInput');
+    const globalDiscount = document.getElementById('globalDiscount');
+    const estimateBody = document.getElementById('estimateBody');
+    const catalogStatus = document.getElementById('catalogStatus');
+
+    document.getElementById('clientName').addEventListener('input', (e) => document.getElementById('pClient').innerText = e.target.value || '-');
+    document.getElementById('estimateNo').addEventListener('input', (e) => document.getElementById('pEst').innerText = e.target.value || '-');
+    document.getElementById('agentName').addEventListener('input', (e) => document.getElementById('pAgent').innerText = e.target.value || '-');
+    document.getElementById('pDate').innerText = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+    // --- CSV PARSING ENGINE ---
+    document.getElementById('csvFileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const csvText = event.target.result;
+            parseCSV(csvText);
+        };
+        reader.readAsText(file);
+    });
+
+    function parseCSV(text) {
+        const lines = text.split('\n');
+        productCatalog = []; // Clear existing data
+
+        for (let i = 1; i < lines.length; i++) { // Skip row 0 (headers)
+            let line = lines[i].trim();
+            if (!line) continue;
+            
+            // Smart comma splitter that ignores commas inside quotes
+            const row = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+            
+            if (row.length >= 3) {
+                let code = row[0].replace(/(^"|"$)/g, '').trim();
+                let desc = row[1].replace(/(^"|"$)/g, '').trim();
+                let priceStr = row[2].replace(/(^"|"$)/g, '').replace(/,/g, '').trim();
+                let price = parseFloat(priceStr) || 0;
+
+                if (code && price > 0) {
+                    productCatalog.push({ code: code, desc: desc, price: price });
+                }
+            }
+        }
+        catalogStatus.innerText = productCatalog.length + " Products Loaded";
+        catalogStatus.style.background = "#2ecc71"; // Turn green
+        alert("Success! Loaded " + productCatalog.length + " products into the system.");
+    }
+
+    // --- SEARCH AND ESTIMATE ENGINE ---
+    searchBox.addEventListener('input', function() {
+        const query = this.value.toLowerCase().trim();
+        dropdownContainer.innerHTML = '';
+        currentFocusIndex = -1;
+        
+        if (!query || productCatalog.length === 0) {
+            dropdownContainer.style.display = 'none';
+            filteredMatches = [];
+            return;
+        }
+
+        filteredMatches = productCatalog.filter(prod => 
+            prod.code.toLowerCase().includes(query) || 
+            prod.desc.toLowerCase().includes(query)
+        ).slice(0, 20);
+
+        if (filteredMatches.length === 0) {
+            const li = document.createElement('li');
+            li.innerText = "No item found. (Did you upload your CSV?)";
+            dropdownContainer.appendChild(li);
+        } else {
+            filteredMatches.forEach((prod, index) => {
+                const li = document.createElement('li');
+                li.id = `opt-${index}`;
+                li.innerHTML = `<span class="code-highlight">[${prod.code}]</span> ${prod.desc} - <strong>₹${prod.price.toLocaleString('en-IN')}</strong>`;
+                li.addEventListener('click', () => {
+                    selectItemFromList(prod);
+                    addCurrentItem();
+                });
+                dropdownContainer.appendChild(li);
+            });
+        }
+        dropdownContainer.style.display = 'block';
+    });
+
+    searchBox.addEventListener('keydown', function(e) {
+        const listItems = dropdownContainer.getElementsByTagName('li');
+        if (filteredMatches.length === 0) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            currentFocusIndex++;
+            if (currentFocusIndex >= filteredMatches.length) currentFocusIndex = 0;
+            updateDropdownHighlight(listItems);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            currentFocusIndex--;
+            if (currentFocusIndex < 0) currentFocusIndex = filteredMatches.length - 1;
+            updateDropdownHighlight(listItems);
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (currentFocusIndex > -1 && filteredMatches[currentFocusIndex]) {
+                selectItemFromList(filteredMatches[currentFocusIndex]);
+                addCurrentItem();
+            } else if (filteredMatches.length > 0) {
+                selectItemFromList(filteredMatches[0]);
+                addCurrentItem();
+            }
+        }
+    });
+
+    qtyInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addCurrentItem();
+        }
+    });
+
+    function updateDropdownHighlight(items) {
+        for (let i = 0; i < items.length; i++) {
+            if (i === currentFocusIndex) {
+                items[i].classList.add('keyboard-active');
+                items[i].scrollIntoView({ block: 'nearest' });
+            } else {
+                items[i].classList.remove('keyboard-active');
+            }
+        }
+    }
+
+    document.addEventListener('click', function(e) {
+        if (!searchBox.contains(e.target) && !dropdownContainer.contains(e.target)) {
+            dropdownContainer.style.display = 'none';
+        }
+    });
+
+    function selectItemFromList(product) {
+        selectedItem = product;
+        searchBox.value = `${product.code} - ${product.desc.substring(0, 50)}...`;
+        dropdownContainer.style.display = 'none';
+    }
+
+    function addCurrentItem() {
+        if (!selectedItem) return;
+        
+        const quantity = parseInt(qtyInput.value);
+        if (isNaN(quantity) || quantity <= 0) return;
+
+        estimateList.push({
+            code: selectedItem.code,
+            desc: selectedItem.desc,
+            price: selectedItem.price,
+            qty: quantity
+        });
+
+        selectedItem = null;
+        searchBox.value = '';
+        qtyInput.value = '1';
+        currentFocusIndex = -1;
+        filteredMatches = [];
+        
+        renderEstimateViewTable();
+        searchBox.focus();
+    }
+
+    function removeRowItem(index) {
+        estimateList.splice(index, 1);
+        renderEstimateViewTable();
+    }
+
+    function updateRowQuantity(index, newQtyValue) {
+        const qty = parseInt(newQtyValue);
+        if (!isNaN(qty) && qty > 0) {
+            estimateList[index].qty = qty;
+            renderEstimateViewTable();
+        }
+    }
+
+    function renderEstimateViewTable() {
+        estimateBody.innerHTML = '';
+        
+        let totalTaxableSum = 0;
+        let totalGstSum = 0;
+        let grandFinalSum = 0;
+
+        const discountPercentage = parseFloat(globalDiscount.value) || 0;
+
+        estimateList.forEach((item, index) => {
+            const catalogTotal = item.price * item.qty;
+            const baseRateExclGst = catalogTotal / 1.18;
+            const discountedBase = baseRateExclGst * (1 - (discountPercentage / 100));
+            const gstAmount = discountedBase * 0.18;
+            const finalRowAmount = discountedBase + gstAmount;
+
+            totalTaxableSum += discountedBase;
+            totalGstSum += gstAmount;
+            grandFinalSum += finalRowAmount;
+
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td style="font-weight: bold; color: var(--primary);">${item.code}</td>
+                <td>${item.desc}</td>
+                <td style="text-align: center;">
+                    <input type="number" min="1" value="${item.qty}" oninput="updateRowQuantity(${index}, this.value)">
+                    <span class="print-only-text">${item.qty}</span>
+                </td>
+                <td style="text-align: right;" class="screen-only-col">₹${catalogTotal.toFixed(2)}</td>
+                <td style="text-align: right;">₹${baseRateExclGst.toFixed(2)}</td>
+                <td style="text-align: center; font-weight: bold; color: var(--secondary);" class="screen-only-col">${discountPercentage}%</td>
+                <td style="text-align: right;">₹${discountedBase.toFixed(2)}</td>
+                <td style="text-align: right; color: #555;">₹${gstAmount.toFixed(2)}</td>
+                <td style="text-align: right; font-weight: bold; color: var(--primary);">₹${finalRowAmount.toFixed(2)}</td>
+                <td style="text-align: center;" class="screen-only-col">
+                    <button class="btn btn-delete" onclick="removeRowItem(${index})">Remove</button>
+                </td>
+            `;
+            estimateBody.appendChild(tr);
+        });
+
+        document.getElementById('taxableTotalDisplay').innerText = totalTaxableSum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('gstTotalDisplay').innerText = totalGstSum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('grandTotalDisplay').innerText = grandFinalSum.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+</script>
+
+</body>
+</html>
